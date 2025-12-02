@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gelişmiş E-Ticaret</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* CSS Kodları (Önceki modern kod ile aynı) */
+        :root {
+            --primary-color: #007bff;
+            --text-color: #343a40;
+            --background-color: #f8f9fa;
+            --card-background: #ffffff;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        header {
+            background-color: var(--card-background);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            width: 90%;
+            max-width: 1200px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-size: 1.8em;
+            font-weight: 700;
+        }
+
+        nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        nav ul li {
+            display: inline;
+            margin-left: 25px;
+        }
+        nav ul li a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        nav ul li a:hover {
+            color: var(--primary-color);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 30px auto;
+        }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .product {
+            background: var(--card-background);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .product:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+
+        .product img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .product h3 {
+            font-size: 1.4em;
+            margin: 10px 0 5px 0;
+            color: var(--text-color);
+        }
+        
+        .product-description {
+            color: #6c757d;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+
+        .product-price strong {
+            display: block;
+            font-size: 1.3em;
+            color: var(--success-color);
+            margin: 10px 0;
+            font-weight: 700;
+        }
+
+        .product button, #checkout-button, #submit-payment {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .product button:hover, #checkout-button:hover, #submit-payment:hover {
+            background-color: #0056b3;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+
+        .modal-content {
+            background-color: var(--card-background);
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 600px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .close-btn:hover,
+        .close-btn:focus {
+            color: #000;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        
+        .sepet-urun {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .sepet-toplam {
+            font-size: 1.2em;
+            font-weight: 700;
+            margin-top: 20px;
+            padding-top: 10px;
+            border-top: 2px solid var(--primary-color);
+        }
+
+        .payment-form input {
+            width: 100%; 
+            padding: 10px; 
+            margin-top: 5px; 
+            margin-bottom: 15px;
+            border: 1px solid #ccc; 
+            border-radius: 4px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .form-row > div {
+            flex: 1;
+        }
+
+        /* Sipariş Takip Ekranı Stilleri */
+        #tracking-area {
+            display: none; /* Başlangıçta gizli */
+            padding: 40px;
+            text-align: center;
+            background-color: var(--card-background);
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-top: 30px;
+        }
+        
+        .tracking-status {
+            display: flex;
+            justify-content: space-between;
+            margin: 30px 0;
+            position: relative;
+        }
+        
+        .tracking-status::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 10%;
+            right: 10%;
+            height: 4px;
+            background: #eee;
+            z-index: 1;
+        }
+        
+        .status-step {
+            width: 20%;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .status-dot {
+            width: 30px;
+            height: 30px;
+            background: #eee;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            line-height: 30px;
+            color: white;
+            font-weight: bold;
+            transition: background 0.5s;
+        }
+        
+        .status-text {
+            font-size: 0.9em;
+            color: #6c757d;
+        }
+        
+        .status-step.completed .status-dot {
+            background: var(--success-color);
+        }
+
+        footer {
+            background-color: var(--text-color);
+            color: #ffffff;
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-content">
+            <h1><a href="#" id="home-link"><i class="fas fa-store"></i> Gelişmiş Mağaza</a></h1>
+            <nav>
+                <ul>
+                    <li><a href="#urunler">Ürünler</a></li>
+                    <li><a href="#" id="open-cart-btn"><i class="fas fa-shopping-basket"></i> Sepet (<span id="cart-count">0</span>)</a></li>
+                    <li><a href="#" id="open-tracking-btn"><i class="fas fa-shipping-fast"></i> Sipariş Takibi</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container" id="main-content">
+        <h2>🔥 Popüler Ürünler</h2>
+
+        <div class="product-grid" id="product-list">
+            </div>
+    </div>
+    
+    <div class="container" id="tracking-area">
+        <h2><i class="fas fa-shipping-fast"></i> Sipariş Takibi</h2>
+        <p style="color: #6c757d;">Son verilen siparişinizin durumu aşağıdadır. (Takip No: <strong id="tracking-number-display">YOK</strong>)</p>
+        
+        <div class="tracking-status">
+            <div class="status-step completed" id="step-1">
+                <div class="status-dot"><i class="fas fa-check"></i></div>
+                <div class="status-text">Sipariş Alındı</div>
+            </div>
+            <div class="status-step" id="step-2">
+                <div class="status-dot"><i class="fas fa-box"></i></div>
+                <div class="status-text">Hazırlanıyor</div>
+            </div>
+            <div class="status-step" id="step-3">
+                <div class="status-dot"><i class="fas fa-truck"></i></div>
+                <div class="status-text">Kargoya Verildi</div>
+            </div>
+            <div class="status-step" id="step-4">
+                <div class="status-dot"><i class="fas fa-home"></i></div>
+                <div class="status-text">Teslim Edildi</div>
+            </div>
+        </div>
+        
+        <button onclick="changeTrackingStatus()" 
+            style="background-color: var(--warning-color); color: var(--text-color); margin-top: 30px;">
+            <i class="fas fa-sync-alt"></i> Durumu Güncelle (Simülasyon)
+        </button>
+        <p style="font-size: 0.9em; margin-top: 15px;">**UYARI:** Bu buton sadece durum değişimini simüle eder.</p>
+    </div>
+    
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2><i class="fas fa-shopping-basket"></i> Sepetim</h2>
+            <div id="sepet-listesi"></div>
+            <div class="sepet-toplam">
+                Toplam Tutar: <span id="sepet-toplam-tutar">0 TL</span>
+            </div>
+            <button id="checkout-button" style="background-color: var(--success-color);">
+                <i class="fas fa-money-check-alt"></i> Ödeme Sayfasına Git
+            </button>
+        </div>
+    </div>
+    
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="close-payment-btn">&times;</span>
+            <h2>💳 Ödeme Bilgileri</h2>
+            <div class="payment-form">
+                <form id="paymentForm">
+                    <label for="cardNumber" style="font-weight: 600;">Kart Numarası</label>
+                    <input type="text" id="cardNumber" placeholder="XXXX XXXX XXXX XXXX" required maxlength="16">
+
+                    <label for="cardName" style="font-weight: 600;">Kart Üzerindeki İsim</label>
+                    <input type="text" id="cardName" placeholder="Ad Soyad" required>
+                    
+                    <div class="form-row">
+                        <div>
+                            <label for="expiryDate" style="font-weight: 600;">SKT (Ay/Yıl)</label>
+                            <input type="text" id="expiryDate" placeholder="AA/YY" required maxlength="5">
+                        </div>
+                        <div>
+                            <label for="cvc" style="font-weight: 600;">CVC</label>
+                            <input type="text" id="cvc" placeholder="XXX" required maxlength="3">
+                        </div>
+                    </div>
+
+                    <button id="submit-payment" type="submit" style="background-color: #e53935;">
+                        <span id="final-amount">0 TL</span> Güvenli Ödeme Yap
+                    </button>
+                </form>
+                
+                <p style="margin-top: 20px; text-align: center; color: #6c757d; font-size: 0.9em;">
+                    <i class="fas fa-lock"></i> **UYARI:** Bu, yalnızca bir **maket** ödeme formudur. Gerçek E-Ticaret için Sanal POS entegrasyonu gerekir.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Gelişmiş Mağaza &copy; 2025 - <a href="#" style="color: white; text-decoration: underline;">Yasal Bilgiler</a></p>
+    </footer>
+
+<script>
+    // ---------------------------------
+    // JAVASCRIPT: Ürünler, Sepet ve Takip İşlevleri
+    // ---------------------------------
+    
+    // Rastgele Ürün Verisi (Fotoğraf linkleri random olarak ayarlandı)
+    const URUNLER = [
+        { id: '1', ad: 'Premium Tişört', aciklama: 'Yüksek kaliteli, organik pamuklu tişört.', fiyat: 499 },
+        { id: '2', ad: 'Akıllı Telefon X', aciklama: 'Yenilikçi tasarım, güçlü performans.', fiyat: 12999 },
+        { id: '3', ad: 'Gürültü Önleyici Kulaklık', aciklama: 'Mükemmel ses izolasyonu ve kristal netlik.', fiyat: 1999 },
+        { id: '4', ad: 'Minimalist Saat', aciklama: 'Zamansız şıklık, dayanıklı malzeme.', fiyat: 899 },
+        { id: '5', ad: 'Profesyonel Kamera', aciklama: '4K video, üstün fotoğraf kalitesi.', fiyat: 25000 },
+        { id: '6', ad: 'Ergonomik Sırt Çantası', aciklama: 'Günlük ve seyahat için ideal konfor.', fiyat: 650 }
+    ];
+
+    // DOM Elementleri
+    const mainContent = document.getElementById('main-content');
+    const trackingArea = document.getElementById('tracking-area');
+    const productList = document.getElementById('product-list');
+    const cartCountEl = document.getElementById('cart-count');
+    const cartModal = document.getElementById('cartModal');
+    const paymentModal = document.getElementById('paymentModal');
+    const sepetListesi = document.getElementById('sepet-listesi');
+    const sepetToplamTutarEl = document.getElementById('sepet-toplam-tutar');
+    const checkoutButton = document.getElementById('checkout-button');
+    const finalAmountEl = document.getElementById('final-amount');
+    const homeLink = document.getElementById('home-link');
+    const openTrackingBtn = document.getElementById('open-tracking-btn');
+    const trackingNumberDisplay = document.getElementById('tracking-number-display');
+
+    // Rastgele Fotoğraf URL'si Oluşturucu
+    function getPlaceholderImage(id) {
+        // Her ürüne benzersiz ama rastgele bir görsel atamak için ID kullanıldı
+        const text = URUNLER.find(u => u.id === id).ad.replace(/\s/g, '+');
+        return `https://picsum.photos/id/${id + 20}/300/200?blur=1&grayscale=1`; // picsum.photos'tan rastgele resim
+    }
+    
+    // Ürünleri HTML'e yükleme
+    function renderProducts() {
+        productList.innerHTML = URUNLER.map(urun => `
+            <div class="product" data-id="${urun.id}">
+                <img src="${getPlaceholderImage(urun.id)}" alt="${urun.ad}">
+                <h3>${urun.ad}</h3>
+                <p class="product-description">${urun.aciklama}</p>
+                <p class="product-price"><strong>${sayiyiTLFormatinaCevir(urun.fiyat)}</strong></p>
+                <button class="add-to-cart">Sepete Ekle</button>
+            </div>
+        `).join('');
+
+        // Yeni butonlara dinleyici ekleme
+        document.querySelectorAll('.add-to-cart').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const productDiv = e.target.closest('.product');
+                sepeteEkle(productDiv);
+            });
+        });
+    }
+
+    // Sepeti localStorage'dan yükle, yoksa boş array başlat
+    let sepet = JSON.parse(localStorage.getItem('alisverisSepeti')) || [];
+    let lastTrackingNumber = localStorage.getItem('lastTrackingNumber') || 'Sipariş Yok';
+    let trackingStep = parseInt(localStorage.getItem('trackingStep')) || 1;
+
+    // Fiyatı TL formatına çevirme
+    function sayiyiTLFormatinaCevir(sayi) {
+        return sayi.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY', minimumFractionDigits: 0 });
+    }
+
+    // Sepet sayısını ve toplam tutarı güncelleyen ana fonksiyon
+    function sepetiGuncelle() {
+        const toplamUrunAdedi = sepet.reduce((toplam, urun) => toplam + urun.adet, 0);
+        const toplamTutar = sepet.reduce((toplam, urun) => toplam + (urun.fiyat * urun.adet), 0);
+        
+        cartCountEl.textContent = toplamUrunAdedi;
+        sepetiModalaYukle(toplamTutar);
+        localStorage.setItem('alisverisSepeti', JSON.stringify(sepet));
+    }
+
+    // Sepet içeriğini modal içine render eden fonksiyon
+    function sepetiModalaYukle(toplamTutar) {
+        sepetListesi.innerHTML = '';
+        
+        if (sepet.length === 0) {
+            sepetListesi.innerHTML = '<p style="text-align: center; color: #6c757d;">Sepetinizde ürün bulunmamaktadır.</p>';
+            checkoutButton.disabled = true;
+            checkoutButton.textContent = "Sepetiniz Boş";
+        } else {
+            sepet.forEach(urun => {
+                const urunDiv = document.createElement('div');
+                urunDiv.classList.add('sepet-urun');
+                urunDiv.innerHTML = `
+                    <span>${urun.ad} (${urun.adet} adet)</span>
+                    <span>${sayiyiTLFormatinaCevir(urun.fiyat * urun.adet)}</span>
+                `;
+                sepetListesi.appendChild(urunDiv);
+            });
+            
+            sepetToplamTutarEl.textContent = sayiyiTLFormatinaCevir(toplamTutar);
+            finalAmountEl.textContent = sayiyiTLFormatinaCevir(toplamTutar);
+            checkoutButton.disabled = false;
+            checkoutButton.textContent = "Ödeme Sayfasına Git";
+        }
+    }
+
+    // Sepete ürün ekleme fonksiyonu
+    function sepeteEkle(urunDiv) {
+        const urunId = urunDiv.dataset.id;
+        const urunAdi = urunDiv.querySelector('h3').textContent;
+        const urunFiyati = URUNLER.find(u => u.id === urunId).fiyat;
+        
+        const urunIndex = sepet.findIndex(item => item.id === urunId);
+
+        if (urunIndex > -1) {
+            sepet[urunIndex].adet += 1;
+        } else {
+            sepet.push({ 
+                id: urunId,
+                ad: urunAdi, 
+                fiyat: urunFiyati, 
+                adet: 1 
+            });
+        }
+        
+        alert(`${urunAdi} sepete eklendi!`);
+        sepetiGuncelle();
+    }
+    
+    // Rastgele Takip Numarası Oluşturma
+    function generateTrackingNumber() {
+        return 'TR' + Math.floor(10000000 + Math.random() * 90000000);
+    }
+    
+    // Sipariş Takip Durumunu Güncelleme (Simülasyon)
+    function updateTrackingDisplay() {
+        trackingNumberDisplay.textContent = lastTrackingNumber;
+        document.querySelectorAll('.status-step').forEach((step, index) => {
+            step.classList.remove('completed');
+            if (index + 1 <= trackingStep) {
+                step.classList.add('completed');
+            }
+        });
+        localStorage.setItem('trackingStep', trackingStep);
+    }
+
+    function changeTrackingStatus() {
+        if (lastTrackingNumber === 'Sipariş Yok') {
+            alert('Henüz tamamlanmış bir siparişiniz yok!');
+            return;
+        }
+        if (trackingStep < 4) {
+            trackingStep++;
+            updateTrackingDisplay();
+            alert(`Sipariş Durumu Güncellendi: Adım ${trackingStep}`);
+        } else {
+            trackingStep = 1; // Başa dön (Yeni simülasyon)
+            updateTrackingDisplay();
+            alert('Sipariş Teslim Edildi. Takip durumu sıfırlandı.');
+        }
+    }
+    window.changeTrackingStatus = changeTrackingStatus; // HTML butonun erişmesi için
+
+    // Sayfa Görünümünü Yönetme
+    function setView(viewId) {
+        mainContent.style.display = 'none';
+        trackingArea.style.display = 'none';
+        cartModal.style.display = 'none';
+        paymentModal.style.display = 'none';
+        
+        if (viewId === 'home') {
+            mainContent.style.display = 'block';
+        } else if (viewId === 'tracking') {
+            updateTrackingDisplay();
+            trackingArea.style.display = 'block';
+        }
+    }
+
+    // Olay Dinleyicileri
+    document.addEventListener('DOMContentLoaded', () => {
+        renderProducts(); // Ürünleri başta yükle
+        sepetiGuncelle(); // Başlangıçta sepeti yükle
+        updateTrackingDisplay(); // Başlangıçta takip numarasını yükle
+        setView('home'); // Başlangıçta ana sayfayı göster
+
+        // Navigasyon tıklamaları
+        homeLink.addEventListener('click', (e) => { e.preventDefault(); setView('home'); });
+        openTrackingBtn.addEventListener('click', (e) => { e.preventDefault(); setView('tracking'); });
+
+        // Sepet açma butonu
+        document.getElementById('open-cart-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            sepetiGuncelle(); 
+            cartModal.style.display = "block";
+        });
+        
+        // Modal kapatma işlemleri
+        document.querySelectorAll('.modal .close-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                cartModal.style.display = "none";
+                paymentModal.style.display = "none";
+            });
+        });
+
+        // Ödeme Sayfasına Git butonu
+        checkoutButton.addEventListener('click', () => {
+            if(sepet.length > 0) {
+                cartModal.style.display = "none";
+                paymentModal.style.display = "block";
+            }
+        });
+
+        // Ödeme Formu Dinleyicisi (Simülasyon)
+        document.getElementById('paymentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Simülasyon: Ödeme başarılı
+            lastTrackingNumber = generateTrackingNumber(); // Yeni takip numarası oluştur
+            trackingStep = 1; // Durumu "Sipariş Alındı" (Adım 1) olarak ayarla
+            localStorage.setItem('lastTrackingNumber', lastTrackingNumber);
+            localStorage.setItem('trackingStep', trackingStep);
+
+            alert(`ÖDEME BAŞARILI!
+            \nTakip Numaranız: ${lastTrackingNumber}
+            \nÖdenen Tutar: ${finalAmountEl.textContent}
+            \nSipariş Takip sayfanızdan durumunu kontrol edebilirsiniz.`);
+            
+            // Sepeti temizle ve görünümü güncelle
+            sepet = [];
+            localStorage.removeItem('alisverisSepeti');
+            sepetiGuncelle();
+            paymentModal.style.display = "none";
+            setView('tracking'); // Ödeme sonrası Sipariş Takip sayfasına yönlendir
+        });
+
+        // Pencere dışına tıklayınca modalları kapatma
+        window.onclick = function(event) {
+            if (event.target == cartModal) { cartModal.style.display = "none"; }
+            if (event.target == paymentModal) { paymentModal.style.display = "none"; }
+        }
+    });
+</script>
+
+</body>
+</html>
